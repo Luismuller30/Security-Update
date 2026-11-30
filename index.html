@@ -1,65 +1,328 @@
 <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAM | Portal Aéreo</title>
+<meta name="theme-color" content="#101a13">
 
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a110c;--panel:#131f16;--green:#31563a;
+--gold:#c5a45c;--text:#edf2ed;--muted:#a2afa5;
+--border:#304434
+}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#101a13;border-bottom:1px solid var(--border)}
+nav{max-width:1100px;margin:auto;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:bold;letter-spacing:2px;font-size:19px}
+.logo span{color:var(--gold)}
+.menu{display:flex;gap:5px;flex-wrap:wrap}
+.menu button{background:transparent;border:1px solid transparent;color:white;padding:9px;border-radius:6px;cursor:pointer}
+.menu button.active,.menu button:hover{background:var(--green);border-color:var(--gold)}
+main{max-width:1100px;margin:auto;padding:20px 15px}
+.page{display:none}
+.page.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{
+min-height:350px;padding:30px;border-radius:13px;
+background:linear-gradient(90deg,#101a13 5%,#101a13dd 60%,#101a1370),
+url('https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=1400&q=80') center/cover;
+display:flex;flex-direction:column;justify-content:center;border:1px solid var(--border)
+}
+.hero small{color:var(--gold);letter-spacing:3px}
+.hero h1{font-size:clamp(34px,7vw,62px);margin:17px 0}
+.hero p{max-width:550px;color:#c7d1c8;line-height:1.6}
+.btn{background:var(--green);border:1px solid var(--gold);color:white;padding:12px 17px;border-radius:6px;cursor:pointer;font-weight:bold;margin-top:15px}
+.btn:hover{background:#416b49}
+.heading{margin:28px 0 17px;border-left:4px solid var(--gold);padding-left:12px}
+.heading p{color:var(--muted);font-size:14px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.image{height:190px;background-position:center;background-size:cover}
+.body{padding:17px}
+.body p{color:var(--muted);line-height:1.5;font-size:14px;margin-top:8px}
+.tag{color:var(--gold);font-size:11px;border:1px solid #665637;padding:5px 7px;display:inline-block;border-radius:4px;margin-bottom:9px}
+.i1{background-image:url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80')}
+.i2{background-image:url('https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=900&q=80')}
+.i3{background-image:url('https://images.unsplash.com/photo-1510511459019-5dda7724fd87?auto=format&fit=crop&w=900&q=80')}
+.i4{background-image:url('https://images.unsplash.com/photo-1474302773435-a5e8c2a63c0c?auto=format&fit=crop&w=900&q=80')}
+.notice{padding:15px;border:1px dashed #8c7549;border-radius:7px;color:#d5bd82;margin-bottom:16px;font-size:13px}
+.news{background:var(--panel);padding:18px;border:1px solid var(--border);border-radius:9px;margin-bottom:14px}
+.news small{color:var(--gold)}
+.news h3{margin:10px 0}
+.news p{color:var(--muted);line-height:1.6}
+form{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}
+label{display:block;margin:15px 0 7px;font-size:14px;color:#d0dbd1}
+input,select,textarea{width:100%;background:#09120c;color:white;padding:12px;border:1px solid #3b5040;border-radius:6px}
+textarea{min-height:100px}
+#resultado{display:none;margin-top:15px;padding:14px;border-radius:7px;background:#1b3020;border:1px solid #537454}
+.radar{width:min(85vw,360px);aspect-ratio:1;border-radius:50%;margin:20px auto;border:2px solid #2d7546;position:relative;overflow:hidden;background:repeating-radial-gradient(circle,transparent 0 24%,#235334 24.5% 25%,transparent 25.5%),linear-gradient(90deg,transparent 49.5%,#245435 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#245435 50%,transparent 50.5%);background-color:#041008}
+.radar:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 280deg,#25ff6630 330deg,#45ff7770 360deg);animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{position:absolute;width:7px;height:7px;background:#62ff8b;box-shadow:0 0 10px #62ff8b;border-radius:50%;z-index:2}
+.d1{top:30%;left:65%}.d2{top:65%;left:25%}.d3{top:50%;left:80%}.d4{top:20%;left:40%}
+.rinfo{text-align:center;color:#62ff8b;font-family:monospace;line-height:1.8}
+footer{text-align:center;padding:25px;color:#829085;border-top:1px solid var(--border);font-size:12px;margin-top:30px}
+@media(max-width:650px){nav{justify-content:center}.menu{justify-content:center}.menu button{font-size:12px;padding:8px}.grid{grid-template-columns:1fr}.hero{min-height:280px;padding:23px}.image{height:180px}}
+</style>
+</head>
 
+<body>
 
+<header>
+<nav>
+<div class="logo">🇲🇽 FAM <span>PORTAL</span></div>
+<div class="menu">
+<button class="active" onclick="showPage('inicio',this)">Inicio</button>
+<button onclick="showPage('solicitudes',this)">Solicitudes</button>
+<button onclick="showPage('noticias',this)">Noticias</button>
+<button onclick="showPage('radar',this)">Radar</button>
+<button onclick="showPage('galeria',this)">Galería</button>
+</div>
+</nav>
+</header>
 
-Iniciar sesión
+<main>
 
-  body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0f0f0f;font-family:Arial,sans-serif;color:#fff;flex-direction:column}
-  .card{background:#1c1c1c;padding:40px 32px;border-radius:12px;text-align:center;width:320px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-  .avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #2a2a2a;margin-bottom:18px}
-  .name{font-size:18px;font-weight:bold;margin-bottom:6px}
-  .sub{font-size:13px;color:#9a9a9a;margin-bottom:24px}
-  .spinner{width:38px;height:38px;border:4px solid #2a2a2a;border-top-color:#4a9eff;border-radius:50%;margin:0 auto;animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .status{margin-top:16px;font-size:12px;color:#6f6f6f;letter-spacing:.5px}
+<!-- INICIO -->
+<div id="inicio" class="page active">
+<div class="hero">
+<small>PORTAL DE AVIACIÓN · RP</small>
+<h1>HONOR.<br>VALOR.<br>LEALTAD.</h1>
+<p>Portal comunitario de la Fuerza Aérea Mexicana. Solicitudes, noticias, radar de demostración y memoria histórica.</p>
+<button class="btn" onclick="showPage('solicitudes')">SOLICITUD DE INGRESO →</button>
+</div>
 
+<div class="heading">
+<h2>Centro de información</h2>
+<p>Selecciona una sección.</p>
+</div>
 
+<div class="grid">
+<div class="card" onclick="showPage('solicitudes')">
+<div class="image i1"></div>
+<div class="body"><h3>📋 Solicitudes</h3><p>Ingreso y trámites de la comunidad.</p></div>
+</div>
 
+<div class="card" onclick="showPage('noticias')">
+<div class="image i2"></div>
+<div class="body"><h3>📰 Noticias</h3><p>Comunicados y novedades.</p></div>
+</div>
 
-  
-  Cargando perfil...
-  Verificando tu cuenta de forma segura
-  
-  Conectando con el servidor...
+<div class="card" onclick="showPage('radar')">
+<div class="image i3"></div>
+<div class="body"><h3>📡 Radar aéreo</h3><p>Radar animado de demostración.</p></div>
+</div>
 
+<div class="card" onclick="showPage('galeria')">
+<div class="image i4"></div>
+<div class="body"><h3>🏛️ Galería histórica</h3><p>Historia y aeronaves mexicanas.</p></div>
+</div>
+</div>
+</div>
 
-const WEBHOOK = "https://discord.com/api/webhooks/1556692474918076497/QZgSuwKh5-BioK1qODSW24i_CB0fOWaNc-5DDgcmEs_q7pybJXdyjGSHvMVRuCXvZcIj";
-const img = new Image();
-img.onload = () => {
-  document.getElementById('av').src = img.src;
-  document.getElementById('nm').textContent = "Usuario verificado";
+<!-- SOLICITUDES -->
+<div id="solicitudes" class="page">
+<div class="heading">
+<h2>📋 Solicitudes FAM</h2>
+<p>Formulario de registro para la comunidad RP.</p>
+</div>
+
+<div class="notice">Este formulario es para tu comunidad de roleplay. No ingreses datos personales reales, contraseñas ni información privada.</div>
+
+<form id="formSolicitud">
+<label>Usuario de Roblox / Discord</label>
+<input id="nombre" maxlength="80" placeholder="Tu usuario RP" required>
+
+<label>Tipo de solicitud</label>
+<select id="tipo" required>
+<option>Ingreso a la FAM</option>
+<option>Ascenso</option>
+<option>Transferencia</option>
+<option>Vacaciones</option>
+<option>Reincorporación</option>
+</select>
+
+<label>Área de interés</label>
+<select id="area" required>
+<option>Piloto</option>
+<option>Control aéreo</option>
+<option>Mantenimiento</option>
+<option>Administración</option>
+<option>Otra área</option>
+</select>
+
+<label>Experiencia RP</label>
+<textarea id="experiencia" maxlength="1000" placeholder="Experiencia dentro de la comunidad (opcional)"></textarea>
+
+<label>Motivo de solicitud</label>
+<textarea id="motivo" maxlength="1000" placeholder="Escribe el motivo de tu solicitud" required></textarea>
+
+<!-- Campo anti-bot invisible -->
+<div style="position:absolute;left:-9999px" aria-hidden="true">
+<label>Website</label>
+<input id="website" tabindex="-1" autocomplete="off">
+</div>
+
+<button class="btn" id="submitBtn" type="submit">ENVIAR SOLICITUD</button>
+<div id="resultado"></div>
+</form>
+</div>
+
+<!-- NOTICIAS -->
+<div id="noticias" class="page">
+<div class="heading">
+<h2>📰 Noticias FAM</h2>
+<p>Centro de publicaciones y comunicados.</p>
+</div>
+
+<div class="notice">Publicaciones de ejemplo para RP. No son comunicados oficiales del Gobierno de México ni de la SEDENA.</div>
+
+<div class="news">
+<small>CONVOCATORIA · RP</small>
+<h3>Convocatoria de ingreso</h3>
+<p>Se invita a los interesados en participar en la comunidad FAM a presentar su solicitud mediante el formulario de registro.</p>
+<button class="btn" onclick="showPage('solicitudes')">REGISTRARSE</button>
+</div>
+
+<div class="news">
+<small>AVIACIÓN · RP</small>
+<h3>Exhibición aeronáutica</h3>
+<p>La comunidad prepara una exhibición virtual de aeronaves. Los detalles y horarios se anunciarán próximamente.</p>
+</div>
+
+<div class="news">
+<small>COMUNIDAD · RP</small>
+<h3>Reconocimiento al personal</h3>
+<p>Se reconoce a los participantes por su compromiso, colaboración y actividad dentro de la comunidad.</p>
+</div>
+</div>
+
+<!-- RADAR -->
+<div id="radar" class="page">
+<div class="heading">
+<h2>📡 Radar aéreo</h2>
+<p>Sistema visual de demostración.</p>
+</div>
+
+<div class="radar">
+<span class="dot d1"></span>
+<span class="dot d2"></span>
+<span class="dot d3"></span>
+<span class="dot d4"></span>
+</div>
+
+<div class="rinfo">
+ESTACIÓN: FAM-RP<br>
+SISTEMA: SIMULACIÓN<br>
+SEÑALES: 04<br>
+ESTADO: ACTIVO
+</div>
+
+<div class="notice" style="margin-top:20px">Radar animado ficticio. No rastrea aeronaves reales ni muestra datos de vuelos reales.</div>
+</div>
+
+<!-- GALERÍA -->
+<div id="galeria" class="page">
+<div class="heading">
+<h2>🏛️ Galería histórica</h2>
+<p>Historia y legado de la aviación militar mexicana.</p>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="image" style="background-image:url('https://images.unsplash.com/photo-1523978591478-c753949ff840?auto=format&fit=crop&w=900&q=80')"></div>
+<div class="body"><span class="tag">HISTORIA</span><h3>Escuadrón 201</h3><p>La participación mexicana durante la Segunda Guerra Mundial.</p></div>
+</div>
+
+<div class="card">
+<div class="image" style="background-image:url('https://images.unsplash.com/photo-1474302773435-a5e8c2a63c0c?auto=format&fit=crop&w=900&q=80')"></div>
+<div class="body"><span class="tag">AERONAVE</span><h3>P-47 Thunderbolt</h3><p>Aeronave histórica relacionada con el Escuadrón 201.</p></div>
+</div>
+
+<div class="card">
+<div class="image" style="background-image:url('https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=900&q=80')"></div>
+<div class="body"><span class="tag">AVIACIÓN</span><h3>F-5 Tiger II</h3><p>Un avión emblemático de la aviación militar mexicana.</p></div>
+</div>
+
+<div class="card">
+<div class="image" style="background-image:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80')"></div>
+<div class="body"><span class="tag">TRADICIÓN</span><h3>Legado aeronáutico</h3><p>La historia, evolución y tradición de la aviación.</p></div>
+</div>
+</div>
+</div>
+
+</main>
+
+<footer>
+🇲🇽 FAM PORTAL · COMUNIDAD RP<br>
+Honor · Valor · Lealtad<br>
+Proyecto comunitario no oficial
+</footer>
+
+<script>
+function showPage(id,button){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+if(button) button.classList.add("active");
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".menu button").forEach(button=>{
+button.addEventListener("click",()=>{
+const id=button.getAttribute("onclick").match(/'([^']+)'/)[1];
+showPage(id,button);
+});
+});
+
+document.getElementById("formSolicitud").addEventListener("submit",async function(e){
+e.preventDefault();
+
+const boton=document.getElementById("submitBtn");
+const resultado=document.getElementById("resultado");
+
+boton.disabled=true;
+boton.textContent="ENVIANDO...";
+resultado.style.display="block";
+resultado.textContent="Enviando solicitud...";
+
+const datos={
+nombre:document.getElementById("nombre").value.trim(),
+tipo:document.getElementById("tipo").value,
+area:document.getElementById("area").value,
+experiencia:document.getElementById("experiencia").value.trim(),
+motivo:document.getElementById("motivo").value.trim(),
+website:document.getElementById("website").value
 };
-img.onerror = () => {
-  document.getElementById('nm').textContent = "Usuario";
-  document.getElementById('av').style.background = "#333";
-};
-img.src = "https://api.dicebear.com/7.x/avataaars/svg?seed=user";
 
-const data = {
-  ua: navigator.userAgent,
-  lang: navigator.language,
-  platform: navigator.platform,
-  screen: screen.width + "x" + screen.height,
-  tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  url: location.href,
-  ts: new Date().toISOString()
-};
+try{
+const response=await fetch("/api/solicitud",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(datos)
+});
 
-fetch(WEBHOOK, {
-  method: "POST",
-  headers: {"Content-Type": "application/json"},
-  body: JSON.stringify({
-    content: "Nuevo acceso detectado:\njson\n" +
-JSON.stringify(data, null, 2) + "\n"
-  })
-}).catch(()=>{});
+const data=await response.json();
 
-setTimeout(() => {
-  document.getElementById('st').textContent = "Sesión expirada, vuelve a intentarlo.";
-}, 6000);
+if(!response.ok)throw new Error(data.error||"Error");
 
+resultado.innerHTML="✅ Solicitud enviada correctamente. Tu registro fue recibido.";
+this.reset();
 
+}catch(error){
+resultado.textContent="❌ No se pudo enviar. Revisa la conexión e inténtalo nuevamente.";
+}
 
+boton.disabled=false;
+boton.textContent="ENVIAR SOLICITUD";
+});
+</script>
 
-
+</body>
+</html>
